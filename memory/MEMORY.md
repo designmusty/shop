@@ -1,0 +1,6 @@
+- [Patron iletişim dili](user_language.md) — Türkçe konuş; teknik terimler İngilizce kalabilir
+- [Batch disiplini: plan + rapor + roadmap işaret](feedback_batch_discipline.md) — her phase için 3-belge zorunluluğu, ekip dokümantasyonu
+- [Frozen dependencies — Next 14.2.x](project_frozen_deps.md) — framework upgrade Phase 11.5'e ertelendi, kasıtlı
+- [Ölçek varsayımları + YAGNI + test verisi lifecycle](project_scale_assumptions.md) — mağaza sayısı öngörülmüyor, premature optimization yok, demo veri prod öncesi silinir
+- [GO sinyali bekleme kuralı](feedback_wait_for_go.md) — patron onayı olmadan kod batch'i başlatma
+- [tamamlanan_bolumler/ klasörü = batch arşivi](reference_completed_batches.md) — roadmap + plan + rapor burada

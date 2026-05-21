@@ -1,0 +1,141 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "error": "An error occurred.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "search": "Search",
+    "noResults": "No results.",
+    "comingSoon": "Coming soon"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "email": "Email address",
+    "password": "Password",
+    "invalidCredentials": "Invalid email address or password."
+  },
+  "nav": {
+    "home": "Home",
+    "stores": "Stores",
+    "cart": "Cart",
+    "orders": "My orders",
+    "account": "My account",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "home": {
+    "heroTitle": "Discover local Swiss stores",
+    "heroSubtitle": "A curated selection of quality products, delivered near you.",
+    "heroCta": "Explore stores",
+    "storesHeading": "Available stores"
+  },
+  "stores": {
+    "title": "Stores",
+    "empty": "No stores are available right now.",
+    "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "viewStore": "View store",
+    "back": "Back to stores"
+  },
+  "product": {
+    "addToCart": "Add to cart",
+    "addToCartSoon": "Cart coming soon",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "lowStock": "Low stock",
+    "unknownStock": "Availability on request",
+    "bio": "Organic",
+    "halal": "Halal",
+    "discount": "On sale",
+    "viewDetails": "View product",
+    "listEmpty": "No products match the filters.",
+    "filters": {
+      "title": "Filters",
+      "bio": "Organic only",
+      "halal": "Halal only",
+      "search": "Search a product",
+      "clear": "Clear filters"
+    },
+    "loadMore": "Load more"
+  },
+  "cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "checkout": "Place order",
+    "remove": "Remove",
+    "close": "Close cart",
+    "open": "Open cart",
+    "fromStore": "From: {name}",
+    "increment": "Increase quantity",
+    "decrement": "Decrease quantity",
+    "itemCount": "{count, plural, =0 {0 items} one {# item} other {# items}}",
+    "storeMismatchTitle": "Switch store?",
+    "storeMismatchBody": "Your cart contains items from {current}. To add a product from {incoming}, your current cart will be emptied.",
+    "storeMismatchConfirm": "Empty and switch",
+    "viewFullCart": "View full cart"
+  },
+  "order": {
+    "title": "Order",
+    "myOrders": "My orders",
+    "noOrders": "You haven't placed any orders yet.",
+    "orderNumber": "Order number",
+    "placedAt": "Placed on {date}",
+    "items": "Items",
+    "deliveryFee": "Delivery fee",
+    "total": "Total",
+    "refresh": "Refresh",
+    "confirmationTitle": "Thank you for your order!",
+    "confirmationBody": "Your order #{id} has been received and is awaiting confirmation from the store.",
+    "viewOrder": "View order",
+    "trackOrder": "Track my order",
+    "deliveryAddress": "Delivery address",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "PREPARING": "Preparing",
+      "OUT_FOR_DELIVERY": "Out for delivery",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "checkout": {
+    "title": "Complete your order",
+    "recipient": "Recipient",
+    "recipientName": "Name",
+    "recipientPhone": "Phone",
+    "address": "Address",
+    "addressLine1": "Street and number",
+    "addressLine2": "Complement (optional)",
+    "postalCode": "Postal code",
+    "city": "City",
+    "country": "Country",
+    "note": "Note for the courier (optional)",
+    "noteHint": "Maximum 200 characters.",
+    "summary": "Summary",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Delivery fee",
+    "total": "Total",
+    "placeOrder": "Place order",
+    "submitting": "Sending…",
+    "errors": {
+      "cart_empty": "Your cart is empty.",
+      "multi_store_cart": "Your cart contains items from multiple stores.",
+      "product_unavailable": "A product in your cart is no longer available.",
+      "insufficient_stock": "Insufficient stock for a product in your cart.",
+      "price_mismatch": "The price of a product has changed. Please refresh your cart.",
+      "invalid_payload": "Invalid data. Please check the form.",
+      "unauthorized": "You must be signed in to place an order.",
+      "internal_error": "An error occurred. Please try again."
+    }
+  },
+  "footer": {
+    "copyright": "© {year} Swiss Marketplace. All rights reserved.",
+    "language": "Language"
+  }
+}

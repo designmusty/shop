@@ -1,0 +1,141 @@
+{
+  "common": {
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "back": "Retour",
+    "search": "Rechercher",
+    "noResults": "Aucun résultat.",
+    "comingSoon": "Bientôt disponible"
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "invalidCredentials": "Adresse e-mail ou mot de passe invalide."
+  },
+  "nav": {
+    "home": "Accueil",
+    "stores": "Magasins",
+    "cart": "Panier",
+    "orders": "Mes commandes",
+    "account": "Mon compte",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "home": {
+    "heroTitle": "Découvrez les commerces locaux suisses",
+    "heroSubtitle": "Une sélection de produits de qualité, livrés près de chez vous.",
+    "heroCta": "Explorer les magasins",
+    "storesHeading": "Magasins disponibles"
+  },
+  "stores": {
+    "title": "Magasins",
+    "empty": "Aucun magasin disponible pour le moment.",
+    "productCount": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}",
+    "viewStore": "Voir le magasin",
+    "back": "Retour aux magasins"
+  },
+  "product": {
+    "addToCart": "Ajouter au panier",
+    "addToCartSoon": "Panier disponible bientôt",
+    "outOfStock": "Rupture de stock",
+    "inStock": "En stock",
+    "lowStock": "Stock limité",
+    "unknownStock": "Disponibilité à confirmer",
+    "bio": "Bio",
+    "halal": "Halal",
+    "discount": "Soldé",
+    "viewDetails": "Voir le produit",
+    "listEmpty": "Aucun produit ne correspond aux filtres.",
+    "filters": {
+      "title": "Filtres",
+      "bio": "Bio uniquement",
+      "halal": "Halal uniquement",
+      "search": "Rechercher un produit",
+      "clear": "Effacer les filtres"
+    },
+    "loadMore": "Charger plus"
+  },
+  "cart": {
+    "title": "Panier",
+    "empty": "Votre panier est vide.",
+    "total": "Total",
+    "subtotal": "Sous-total",
+    "checkout": "Commander",
+    "remove": "Supprimer",
+    "close": "Fermer le panier",
+    "open": "Ouvrir le panier",
+    "fromStore": "De : {name}",
+    "increment": "Augmenter la quantité",
+    "decrement": "Diminuer la quantité",
+    "itemCount": "{count, plural, =0 {0 article} one {# article} other {# articles}}",
+    "storeMismatchTitle": "Changer de magasin ?",
+    "storeMismatchBody": "Votre panier contient des articles de {current}. Pour ajouter un produit de {incoming}, votre panier actuel sera vidé.",
+    "storeMismatchConfirm": "Vider et changer",
+    "viewFullCart": "Voir le panier complet"
+  },
+  "order": {
+    "title": "Commande",
+    "myOrders": "Mes commandes",
+    "noOrders": "Vous n'avez pas encore de commande.",
+    "orderNumber": "N° de commande",
+    "placedAt": "Passée le {date}",
+    "items": "Articles",
+    "deliveryFee": "Frais de livraison",
+    "total": "Total",
+    "refresh": "Actualiser",
+    "confirmationTitle": "Merci pour votre commande !",
+    "confirmationBody": "Votre commande #{id} a été reçue et est en attente de confirmation par le magasin.",
+    "viewOrder": "Voir la commande",
+    "trackOrder": "Suivre ma commande",
+    "deliveryAddress": "Adresse de livraison",
+    "status": {
+      "PENDING": "En attente",
+      "ACCEPTED": "Acceptée",
+      "PREPARING": "En préparation",
+      "OUT_FOR_DELIVERY": "En livraison",
+      "DELIVERED": "Livrée",
+      "CANCELLED": "Annulée"
+    }
+  },
+  "checkout": {
+    "title": "Finaliser la commande",
+    "recipient": "Destinataire",
+    "recipientName": "Nom",
+    "recipientPhone": "Téléphone",
+    "address": "Adresse",
+    "addressLine1": "Rue et numéro",
+    "addressLine2": "Complément (facultatif)",
+    "postalCode": "Code postal",
+    "city": "Ville",
+    "country": "Pays",
+    "note": "Note pour le livreur (facultative)",
+    "noteHint": "Maximum 200 caractères.",
+    "summary": "Récapitulatif",
+    "subtotal": "Sous-total",
+    "deliveryFee": "Frais de livraison",
+    "total": "Total",
+    "placeOrder": "Confirmer la commande",
+    "submitting": "Envoi en cours…",
+    "errors": {
+      "cart_empty": "Votre panier est vide.",
+      "multi_store_cart": "Votre panier contient des articles de plusieurs magasins.",
+      "product_unavailable": "Un produit de votre panier n'est plus disponible.",
+      "insufficient_stock": "Stock insuffisant pour un produit de votre panier.",
+      "price_mismatch": "Le prix d'un produit a changé. Veuillez rafraîchir votre panier.",
+      "invalid_payload": "Données invalides. Veuillez vérifier le formulaire.",
+      "unauthorized": "Vous devez être connecté pour passer commande.",
+      "internal_error": "Une erreur est survenue. Veuillez réessayer."
+    }
+  },
+  "footer": {
+    "copyright": "© {year} Swiss Marketplace. Tous droits réservés.",
+    "language": "Langue"
+  }
+}

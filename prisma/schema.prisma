@@ -1,0 +1,654 @@
+// =============================================================================
+// Swiss Marketplace — Prisma Schema (Phase 3 + Phase 4 Batch 1)
+//
+// Conventions used throughout this schema:
+//   1. Money is stored as Int (cents/Rappen). Never Float, never Decimal.
+//      e.g. 12.50 CHF -> 1250. Eliminates float drift across the stack.
+//   2. Margin is stored as Int in basis points (bps). 12.5% -> 1250 bps.
+//   3. Soft delete: `isActive: false` on Store/Product. Orders never delete.
+//   4. Timestamps: `createdAt`/`updatedAt` on every mutable entity.
+//   5. Translations live in side tables (Locale enum keys), not as columns.
+//   6. Address on Order is a JSON snapshot — frozen at order time.
+//
+// Phase 4 Batch 1 additions (additive, migration-safe):
+//   - Role enum:        + SUPPORT_AGENT
+//   - New enums:        MarginSource, StockMode, ImportBatchStatus, ImportRowStatus
+//   - Product:          + basePriceCents, calculatedPriceCents, marginBpsApplied,
+//                         marginSource, stockMode, stockOnHand, stockReserved,
+//                         lowStockThreshold. priceCents is RETAINED unchanged.
+//   - New models:       CourierProfile, ImportBatch, ImportRow, MarginAuditLog
+//
+// Phase 4 Batch 3a additions (additive, migration-safe):
+//   - StockMode enum:   + MANUAL (kept alongside UNTRACKED — different meanings)
+//   - Product:          + sku, ean (both nullable, both indexed, neither unique)
+//
+//   No existing field is renamed. No existing field changes type or nullability.
+//   No existing relation is broken.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
+
+/// Primary role of a user. MVP: a user has exactly one role.
+/// Future multi-role support would add a `UserRole` join table without
+/// breaking this enum (we'd keep `role` as the "primary" role).
+///
+/// SUPPORT_AGENT (Phase 4): customer-facing support staff. Read access to
+/// orders and limited write access (notes, status nudges); no admin powers.
+/// Permissions enforced in application code, not in the schema.
+enum Role {
+  SUPER_ADMIN
+  STORE_OWNER
+  COURIER
+  CUSTOMER
+  SUPPORT_AGENT
+}
+
+/// Order lifecycle. Transitions are enforced in application code
+/// (src/server/orders/transitions.ts in a later phase), not by the DB —
+/// Postgres has no native state-machine constraint, and a CHECK trigger
+/// would couple business rules to the DB.
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+/// Supported UI locales. Adding a locale = adding one enum value + one
+/// migration. No translation table grows when a new locale is added.
+enum Locale {
+  FR_CH
+  DE_CH
+  IT_CH
+  EN
+}
+
+/// Per-product inventory tracking strategy.
+///
+/// MVP runs SOFT for most items. STRICT (cart reservation) is wired in the
+/// schema (stockReserved exists) but not yet activated in business logic.
+/// Switching a product between modes later is a row update, not a migration.
+///
+/// Read-path semantics:
+///   - UNTRACKED: always AVAILABLE; stockOnHand is irrelevant.
+///   - SOFT and MANUAL: AVAILABLE iff stockOnHand > 0; reservations ignored.
+///   - STRICT: AVAILABLE iff (stockOnHand - stockReserved) > 0.
+///
+/// Write-path semantics (enforced by services, not by this enum):
+///   - UNTRACKED: never written by the platform.
+///   - SOFT: platform decrements stockOnHand at order placement.
+///   - MANUAL: platform does NOT auto-decrement; store/admin manages
+///             stockOnHand via CSV imports or admin operations.
+///   - STRICT: platform manages stockReserved during cart, stockOnHand at order.
+enum StockMode {
+  UNTRACKED // stock not managed (legacy, pay-as-you-go items)
+  SOFT      // platform decrements at order placement, no reservation
+  MANUAL    // stock visible to customer, refreshed by store/admin only
+  STRICT    // reserve at cart, release on timeout (future)
+}
+
+/// Lifecycle of a CSV/Excel import.
+enum ImportBatchStatus {
+  PENDING            // uploaded, not yet validated
+  VALIDATING         // worker is normalizing/validating rows
+  READY              // validated, awaiting apply decision
+  APPLIED            // all valid rows committed to Product
+  PARTIALLY_APPLIED  // some rows applied, some skipped/invalid
+  FAILED             // aborted (e.g. column mapping unresolvable)
+}
+
+/// Lifecycle of a single row inside an import.
+enum ImportRowStatus {
+  PENDING  // not yet validated
+  VALID    // validated, eligible for apply
+  INVALID  // validation failed; see ImportRow.errors
+  APPLIED  // committed to Product (productId is set)
+  SKIPPED  // intentionally skipped by operator
+}
+
+// -----------------------------------------------------------------------------
+// Auth.js models (database session strategy)
+// These four models are the standard Auth.js + Prisma adapter contract.
+// Do NOT rename or restructure — the adapter relies on these exact names.
+// -----------------------------------------------------------------------------
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// -----------------------------------------------------------------------------
+// User
+// -----------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  // Auth.js standard fields. `name`/`image`/`emailVerified` required by adapter.
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+
+  // Credentials-provider password hash (bcrypt). Null for OAuth-only users.
+  passwordHash String?
+
+  // Business fields per spec.
+  phone         String?
+  role          Role    @default(CUSTOMER)
+  whatsappOptIn Boolean @default(false)
+
+  // Default delivery address (optional but required at checkout in app code).
+  // Stored as structured JSON to avoid premature schema rigidity.
+  // Shape (enforced in zod, not DB):
+  //   { line1, line2?, postalCode, city, country, lat?, lng? }
+  address Json?
+
+  // Soft-deactivation. Hard delete is intentionally NOT supported in MVP
+  // (FADP/GDPR right-to-erasure requires a dedicated anonymization flow).
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  accounts     Account[]
+  sessions     Session[]
+  ownedStore   Store?    @relation("StoreOwner")
+  orders       Order[]
+
+  // Phase 4 back-relations
+  courierProfile  CourierProfile?
+  uploadedImports ImportBatch[]   @relation("ImportBatchUploader")
+
+  @@index([role])
+  @@index([email])
+}
+
+// -----------------------------------------------------------------------------
+// Store
+// -----------------------------------------------------------------------------
+
+model Store {
+  id          String  @id @default(cuid())
+  name        String  // canonical name (fr-CH fallback). Translations in StoreTranslation.
+  description String? @db.Text
+  logoUrl     String?
+
+  // Address fields per spec. Country defaults to Switzerland.
+  // Kept as columns (not JSON) because we will query by city/postalCode.
+  addressLine1 String
+  addressLine2 String?
+  postalCode   String
+  city         String
+  country      String  @default("CH")
+
+  // Currency. Hardcoded to CHF for MVP but kept as a column for future expansion.
+  currency String @default("CHF")
+
+  isActive Boolean @default(true)
+
+  // Owner is a 1:1 relation. A user with role=STORE_OWNER owns one store in MVP.
+  // (Spec: "A user can only have ONE primary role in MVP".)
+  // Multi-store-per-owner is a future migration: change to many-to-many.
+  ownerId String @unique
+  owner   User   @relation("StoreOwner", fields: [ownerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  products     Product[]
+  orders       Order[]
+  translations StoreTranslation[]
+
+  // Phase 4 back-relations
+  importBatches ImportBatch[]
+
+  @@index([isActive])
+  @@index([city])
+}
+
+model StoreTranslation {
+  id          String  @id @default(cuid())
+  storeId     String
+  locale      Locale
+  name        String
+  description String? @db.Text
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  // One translation row per (store, locale) pair.
+  @@unique([storeId, locale])
+  @@index([storeId])
+}
+
+// -----------------------------------------------------------------------------
+// Product
+// -----------------------------------------------------------------------------
+
+model Product {
+  id          String  @id @default(cuid())
+  storeId     String
+  name        String  // canonical name (fr-CH fallback)
+  description String? @db.Text
+
+  // Money as cents (Int). 12.50 CHF -> 1250.
+  //
+  // priceCents (Phase 3, retained): customer-facing legacy field.
+  //   Kept in sync with calculatedPriceCents by application code.
+  //   DEPRECATED in Phase 4 — read calculatedPriceCents in new code.
+  //   We do NOT remove it now; removal is a future two-deploy operation.
+  priceCents         Int
+  discountPriceCents Int?
+
+  // Phase 4 pricing fields ----------------------------------------------------
+  // basePriceCents: immutable list price from imports. Never overwritten by
+  //   platform logic. Re-imports update it; manual edits by SUPER_ADMIN do too.
+  // calculatedPriceCents: derived cache after applying margin. Recomputed by
+  //   the pricing function in src/server/pricing/ (Phase 4 Batch 2).
+  // marginBpsApplied: the bps value that was used in the last calculation
+  //   (mirrors marginRateBps at compute time; recorded so historical audit
+  //   reads don't depend on the current value).
+  //
+  // basePriceCents and calculatedPriceCents are nullable for migration safety
+  // on existing rows. Active products carry both non-null in practice.
+  basePriceCents       Int?
+  calculatedPriceCents Int?
+  marginBpsApplied     Int?
+
+  // Phase 4 inventory fields --------------------------------------------------
+  // stock (Phase 3, retained): legacy single-number stock field.
+  //   Kept for backward compatibility. New code reads stockOnHand.
+  // stockMode: per-product strategy (UNTRACKED / SOFT / MANUAL / STRICT).
+  // stockOnHand: real on-hand count. NULL when stockMode = UNTRACKED.
+  //   For SOFT/MANUAL/STRICT, application code SHOULD treat null as 0.
+  // stockReserved: items reserved by in-flight carts (STRICT mode, future).
+  //   Defaults to 0; safe to ignore until STRICT is enabled per-product.
+  // lowStockThreshold: optional alert trigger. NULL = no alerting.
+  stock              Int?
+  stockMode          StockMode @default(SOFT)
+  stockOnHand        Int?
+  stockReserved      Int       @default(0)
+  lowStockThreshold  Int?
+
+  // Phase 4 Batch 3a identifier fields ---------------------------------------
+  // sku: store-internal product code. Useful for re-importing a store's CSV.
+  //   Scope: per-store. Indexed (storeId, sku) for upsert lookup.
+  // ean: GTIN-13 / EAN-13 barcode. Globally significant in theory; in
+  //   practice grocery data is messy (private labels, weighed goods, fake
+  //   codes). Indexed but NOT unique by deliberate decision. Application
+  //   code resolves duplicates; we can tighten to UNIQUE later when data
+  //   quality is proven via the validation pipeline.
+  // Both nullable. Many MVP products will have neither.
+  sku String?
+  ean String?
+
+  isActive Boolean @default(true)
+
+  // Dietary attributes per spec.
+  isBio   Boolean @default(false)
+  isHalal Boolean @default(false)
+
+  // Phase 6: customer-facing product image.
+  //
+  // Nullable: products can be listed without an image (placeholder shown).
+  // String: absolute or root-relative URL. During Phase 6 we seed Unsplash
+  //   CDN URLs (next.config.mjs allow-lists images.unsplash.com).
+  // Phase 8 will introduce owner upload + our own storage; this field's
+  //   shape (String?) is stable across that change — only the source domain
+  //   moves from images.unsplash.com to our CDN.
+  imageUrl String?
+
+  // Margin rate in basis points (1500 = 15%). Per-product, the only margin
+  // dimension in the simplified system. Default 0 = "no markup; sell at
+  // basePriceCents". Admins set this explicitly when listing a product.
+  marginRateBps Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  store        Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  orderItems   OrderItem[]
+  translations ProductTranslation[]
+
+  // Phase 4 back-relations
+  marginAuditLogs MarginAuditLog[]
+  importRows      ImportRow[]
+
+  @@index([storeId])
+  @@index([isActive])
+  @@index([storeId, isActive])
+
+  // Phase 4 indexes
+  @@index([calculatedPriceCents])     // sort by price for customer listings
+  @@index([storeId, stockOnHand])      // store dashboard: low-stock view
+
+  // Phase 4 Batch 3a indexes (matchers / import upsert)
+  @@index([storeId, sku])              // matcher: find existing by store-internal code
+  @@index([ean])                       // matcher: find existing by barcode (global)
+}
+
+model ProductTranslation {
+  id          String  @id @default(cuid())
+  productId   String
+  locale      Locale
+  name        String
+  description String? @db.Text
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, locale])
+  @@index([productId])
+}
+
+// -----------------------------------------------------------------------------
+// Order
+// -----------------------------------------------------------------------------
+
+model Order {
+  id      String      @id @default(cuid())
+  userId  String
+  storeId String
+  status  OrderStatus @default(PENDING)
+
+  // All monetary fields in cents.
+  // totalCents = sum(items.priceAtPurchaseCents * quantity) + deliveryFeeCents
+  // Stored, not computed, so historical totals never drift if pricing changes.
+  totalCents       Int
+  deliveryFeeCents Int @default(0)
+
+  // FROZEN address snapshot. Must NOT reference User.address — that field
+  // is mutable and would alter past orders. Structured JSON; same shape as
+  // User.address with the addition of `recipientName` and `recipientPhone`.
+  deliveryAddress Json
+
+  // Optional opaque customer note (kept lightweight in MVP).
+  note String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  store Store @relation(fields: [storeId], references: [id])
+  items OrderItem[]
+
+  // Phase 7: append-only status transition trail.
+  statusLogs OrderStatusLog[]
+
+  @@index([userId])
+  @@index([storeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// Append-only audit trail of Order.status transitions.
+///
+/// Pattern mirrors MarginAuditLog: never updated or deleted, written inside
+/// the transaction that performs the state change. The current Order.status
+/// is the cache; this table is the source of truth for HOW the order got there.
+///
+/// `fromStatus` is nullable: the initial row written at order creation has
+/// fromStatus = null and toStatus = PENDING, representing the "birth" event.
+///
+/// `actor` is a free-form string identifying the source of the change:
+///   - "customer:<userId>"      — placed the order, cancelled it
+///   - "store_owner:<userId>"   — accepted, preparing, etc. (Phase 8)
+///   - "courier:<userId>"       — out_for_delivery, delivered (Phase 9)
+///   - "admin:<userId>"         — manual override
+///   - "system:<reason>"        — automated transitions (timeout, etc.)
+///
+/// Querying: index on (orderId, createdAt) gives a fast chronological
+/// timeline for any order. The (createdAt) global index supports future
+/// admin dashboards ("transitions in the last hour").
+model OrderStatusLog {
+  id         String       @id @default(cuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  actor      String
+  reason     String?
+  createdAt  DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+
+  // Price captured at the moment the order was placed. Never updated.
+  // This is intentional duplication of Product.priceCents — we MUST NOT
+  // join Product to compute historical totals (price changes over time).
+  priceAtPurchaseCents Int
+
+  // Snapshot of product name in the customer's locale at order time.
+  // Same reason as priceAtPurchaseCents: products get renamed.
+  productNameSnapshot String
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+// -----------------------------------------------------------------------------
+// Platform configuration (singleton)
+// -----------------------------------------------------------------------------
+
+/// Holds platform-wide settings. Enforced as a singleton in application code
+/// by always using id="default". A CHECK constraint could enforce this but
+/// would constrain future multi-tenant variants we may want.
+model PlatformConfig {
+  id String @id @default("default")
+
+  // Default delivery fee in cents when stores don't override per-order.
+  defaultDeliveryFeeCents Int @default(500) // 5.00 CHF
+
+  updatedAt DateTime @updatedAt
+}
+
+// =============================================================================
+// Phase 4 Batch 1 — new models below
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// CourierProfile
+// Holds courier-specific data. Created/activated only by SUPER_ADMIN.
+// Existence of this row does NOT grant courier capability on its own —
+// User.role must also be COURIER. Two-step activation by design.
+// -----------------------------------------------------------------------------
+model CourierProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Activation gate. Admin sets to true after document verification.
+  // A courier with role=COURIER but isActivated=false cannot accept deliveries.
+  isActivated     Boolean   @default(false)
+  activatedAt     DateTime?
+  activatedById   String? // future: track which admin activated (FK added later)
+
+  // Vehicle and identity (sensitive PII — limit read access in app layer).
+  vehicleType    String? // "bike" | "ebike" | "scooter" | "car" | "van" (free-form for MVP)
+  vehiclePlate   String?
+  licenseNumber  String?
+
+  // Service areas — free-form JSON array of postal codes for MVP.
+  // Future: dedicated `CourierZone` model with PostGIS polygons.
+  serviceZones Json?
+
+  // Optional contact preferences specific to courier ops.
+  emergencyContactName  String?
+  emergencyContactPhone String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActivated])
+}
+
+// -----------------------------------------------------------------------------
+// ImportBatch
+// One row per CSV/Excel upload. Holds the raw column mapping and aggregate
+// progress counters. Lifecycle is enforced in app code, not by DB triggers.
+// -----------------------------------------------------------------------------
+model ImportBatch {
+  id           String            @id @default(cuid())
+  storeId      String
+  uploadedById String
+  status       ImportBatchStatus @default(PENDING)
+
+  // Free-form source descriptor: "manual_csv", "aligro_export", "sap_xml", etc.
+  // Helps future analytics ("which import source has the highest error rate?").
+  source String
+
+  // Original filename for traceability. Not used by logic.
+  sourceFilename String?
+
+  // The column mapping the user (or system) chose: { "Nom": "name", ... }.
+  // Editable by SUPER_ADMIN through future admin UI to re-normalize the batch.
+  rawColumnMap Json?
+
+  // Aggregate counters maintained by the validator/applier.
+  rowsTotal   Int @default(0)
+  rowsValid   Int @default(0)
+  rowsInvalid Int @default(0)
+  rowsApplied Int @default(0)
+
+  // Free-text failure reason when status = FAILED.
+  failureReason String? @db.Text
+
+  createdAt   DateTime  @default(now())
+  validatedAt DateTime?
+  appliedAt   DateTime?
+
+  store      Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  uploadedBy User        @relation("ImportBatchUploader", fields: [uploadedById], references: [id])
+  rows       ImportRow[]
+
+  @@index([storeId, createdAt])
+  @@index([status])
+  @@index([uploadedById])
+}
+
+// -----------------------------------------------------------------------------
+// ImportRow
+// One row per spreadsheet row. rawData is the source-of-truth and is never
+// modified after creation. normalizedData is produced by the validator and
+// may be regenerated if the column mapping changes.
+// -----------------------------------------------------------------------------
+model ImportRow {
+  id        String          @id @default(cuid())
+  batchId   String
+  rowNumber Int             // 1-indexed row number in the source file
+  status    ImportRowStatus @default(PENDING)
+
+  // The original row, untouched. Allows re-normalization indefinitely.
+  rawData Json
+
+  // The validated/mapped row, produced from rawData + ImportBatch.rawColumnMap.
+  // Shape mirrors a Product create payload but is enforced by zod, not DB.
+  normalizedData Json?
+
+  // Array of validation issues when status = INVALID.
+  // Shape: [{ field: "priceCents", code: "required", message: "..." }, ...]
+  errors Json?
+
+  // Set after the row is applied to Product (status = APPLIED).
+  productId String?
+
+  createdAt DateTime  @default(now())
+  appliedAt DateTime?
+
+  batch   ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  product Product?    @relation(fields: [productId], references: [id])
+
+  @@index([batchId, status])
+  @@index([productId])
+}
+
+// -----------------------------------------------------------------------------
+// MarginAuditLog
+// Append-only record of every price recalculation. Write-once; never updated.
+// Used by finance/admin to answer "why did this price change?"
+// -----------------------------------------------------------------------------
+model MarginAuditLog {
+  id        String @id @default(cuid())
+  productId String
+
+  // Snapshots at the moment of recalculation.
+  oldPriceCents Int? // null when this is the very first calculation
+  newPriceCents Int
+  basePriceCents Int
+
+  marginBpsApplied Int
+
+  // Who triggered the change. Free-form for MVP: "system:import",
+  // "system:margin_change", "admin:<userId>", etc.
+  // Becomes a FK to User in a later phase once admin actions are wired.
+  actor String
+
+  // Optional human-readable reason ("Store margin updated to 18%").
+  reason String? @db.Text
+
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([createdAt])
+}

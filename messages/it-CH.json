@@ -1,0 +1,141 @@
+{
+  "common": {
+    "loading": "Caricamento…",
+    "error": "Si è verificato un errore.",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "confirm": "Conferma",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "back": "Indietro",
+    "search": "Cerca",
+    "noResults": "Nessun risultato.",
+    "comingSoon": "Disponibile a breve"
+  },
+  "auth": {
+    "signIn": "Accedi",
+    "signOut": "Disconnetti",
+    "email": "Indirizzo e-mail",
+    "password": "Password",
+    "invalidCredentials": "Indirizzo e-mail o password non validi."
+  },
+  "nav": {
+    "home": "Home",
+    "stores": "Negozi",
+    "cart": "Carrello",
+    "orders": "I miei ordini",
+    "account": "Il mio account",
+    "openMenu": "Apri il menu",
+    "closeMenu": "Chiudi il menu"
+  },
+  "home": {
+    "heroTitle": "Scopri i negozi locali svizzeri",
+    "heroSubtitle": "Una selezione di prodotti di qualità, consegnati vicino a te.",
+    "heroCta": "Esplora i negozi",
+    "storesHeading": "Negozi disponibili"
+  },
+  "stores": {
+    "title": "Negozi",
+    "empty": "Nessun negozio disponibile al momento.",
+    "productCount": "{count, plural, =0 {Nessun prodotto} one {# prodotto} other {# prodotti}}",
+    "viewStore": "Visualizza il negozio",
+    "back": "Torna ai negozi"
+  },
+  "product": {
+    "addToCart": "Aggiungi al carrello",
+    "addToCartSoon": "Carrello disponibile a breve",
+    "outOfStock": "Non disponibile",
+    "inStock": "Disponibile",
+    "lowStock": "Scorta limitata",
+    "unknownStock": "Disponibilità da confermare",
+    "bio": "Bio",
+    "halal": "Halal",
+    "discount": "Scontato",
+    "viewDetails": "Visualizza prodotto",
+    "listEmpty": "Nessun prodotto corrisponde ai filtri.",
+    "filters": {
+      "title": "Filtri",
+      "bio": "Solo Bio",
+      "halal": "Solo Halal",
+      "search": "Cerca un prodotto",
+      "clear": "Cancella i filtri"
+    },
+    "loadMore": "Carica altro"
+  },
+  "cart": {
+    "title": "Carrello",
+    "empty": "Il carrello è vuoto.",
+    "total": "Totale",
+    "subtotal": "Subtotale",
+    "checkout": "Ordina",
+    "remove": "Rimuovi",
+    "close": "Chiudi il carrello",
+    "open": "Apri il carrello",
+    "fromStore": "Da: {name}",
+    "increment": "Aumenta quantità",
+    "decrement": "Diminuisci quantità",
+    "itemCount": "{count, plural, =0 {0 articoli} one {# articolo} other {# articoli}}",
+    "storeMismatchTitle": "Cambiare negozio?",
+    "storeMismatchBody": "Il carrello contiene articoli di {current}. Per aggiungere un prodotto di {incoming}, il carrello attuale verrà svuotato.",
+    "storeMismatchConfirm": "Svuota e cambia",
+    "viewFullCart": "Vedi il carrello completo"
+  },
+  "order": {
+    "title": "Ordine",
+    "myOrders": "I miei ordini",
+    "noOrders": "Non hai ancora ordini.",
+    "orderNumber": "N° ordine",
+    "placedAt": "Effettuato il {date}",
+    "items": "Articoli",
+    "deliveryFee": "Costi di consegna",
+    "total": "Totale",
+    "refresh": "Aggiorna",
+    "confirmationTitle": "Grazie per il tuo ordine!",
+    "confirmationBody": "Il tuo ordine #{id} è stato ricevuto ed è in attesa di conferma da parte del negozio.",
+    "viewOrder": "Vedi l'ordine",
+    "trackOrder": "Traccia il mio ordine",
+    "deliveryAddress": "Indirizzo di consegna",
+    "status": {
+      "PENDING": "In attesa",
+      "ACCEPTED": "Accettato",
+      "PREPARING": "In preparazione",
+      "OUT_FOR_DELIVERY": "In consegna",
+      "DELIVERED": "Consegnato",
+      "CANCELLED": "Annullato"
+    }
+  },
+  "checkout": {
+    "title": "Completa l'ordine",
+    "recipient": "Destinatario",
+    "recipientName": "Nome",
+    "recipientPhone": "Telefono",
+    "address": "Indirizzo",
+    "addressLine1": "Via e numero",
+    "addressLine2": "Complemento (facoltativo)",
+    "postalCode": "Codice postale",
+    "city": "Città",
+    "country": "Paese",
+    "note": "Nota per il fattorino (facoltativa)",
+    "noteHint": "Massimo 200 caratteri.",
+    "summary": "Riepilogo",
+    "subtotal": "Subtotale",
+    "deliveryFee": "Costi di consegna",
+    "total": "Totale",
+    "placeOrder": "Conferma l'ordine",
+    "submitting": "Invio in corso…",
+    "errors": {
+      "cart_empty": "Il tuo carrello è vuoto.",
+      "multi_store_cart": "Il tuo carrello contiene articoli di più negozi.",
+      "product_unavailable": "Un prodotto del tuo carrello non è più disponibile.",
+      "insufficient_stock": "Scorta insufficiente per un prodotto del tuo carrello.",
+      "price_mismatch": "Il prezzo di un prodotto è cambiato. Aggiorna il tuo carrello.",
+      "invalid_payload": "Dati non validi. Verifica il modulo.",
+      "unauthorized": "Devi essere connesso per ordinare.",
+      "internal_error": "Si è verificato un errore. Riprova."
+    }
+  },
+  "footer": {
+    "copyright": "© {year} Swiss Marketplace. Tutti i diritti riservati.",
+    "language": "Lingua"
+  }
+}

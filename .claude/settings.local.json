@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm run lint 2>&1)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\desig\\\\Desktop\\\\website\\\\swiss-marketplace\" -Recurse -Exclude node_modules,.next,.git -File | ForEach-Object { $_.FullName } | Sort-Object)",
+      "Bash(node -e \"console.log\\(require\\('crypto'\\).randomBytes\\(32\\).toString\\('base64'\\)\\)\")",
+      "Bash(npm run *)",
+      "Bash(npx prisma *)",
+      "Bash(docker exec *)",
+      "Bash(mkdir -p \"C:/Users/desig/Desktop/website/swiss-marketplace/src/app/api/public/_lib\" && mkdir -p \"C:/Users/desig/Desktop/website/swiss-marketplace/src/app/api/public/stores/[storeId]/products/[productId]\")",
+      "Bash(curl -s http://localhost:3000/api/public/stores)",
+      "Bash(python -m json.tool)",
+      "Bash(curl -s http://localhost:3000/api/public/stores/cmpd9d5cd000511lnz1lcwqog/products?limit=3)",
+      "Bash(curl -s http://localhost:3000/api/public/stores/cmpd9d5cd000511lnz1lcwqog/products)",
+      "Bash(curl -s 'http://localhost:3000/api/public/stores/cmpd9d5cd000511lnz1lcwqog/products?isBio=true&isHalal=true&limit=5')",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(curl -s http://localhost:3000/magasins)",
+      "Bash(curl -s http://localhost:3000/magasins/__TRACKED_VAR__)",
+      "Bash(npm install *)",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" -X POST http://localhost:3000/api/orders -H \"Content-Type: application/json\" -H \"Origin: http://localhost:3000\" -d '{\"storeId\":\"x\",\"items\":[]}')",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3000/api/orders)",
+      "Bash(curl -s -X POST http://localhost:3000/api/orders -H \"Content-Type: application/json\" -H \"Origin: https://evil.com\" -d '{}')",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, Location: %{redirect_url}\\\\n\" -L --max-redirs 0 http://localhost:3000/checkout)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, Location: %{redirect_url}\\\\n\" -L --max-redirs 0 http://localhost:3000/commandes)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
+    ]
+  }
+}

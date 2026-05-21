@@ -1,0 +1,141 @@
+{
+  "common": {
+    "loading": "Wird geladen…",
+    "error": "Ein Fehler ist aufgetreten.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "back": "Zurück",
+    "search": "Suchen",
+    "noResults": "Keine Ergebnisse.",
+    "comingSoon": "Bald verfügbar"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "invalidCredentials": "Ungültige E-Mail-Adresse oder Passwort."
+  },
+  "nav": {
+    "home": "Startseite",
+    "stores": "Geschäfte",
+    "cart": "Warenkorb",
+    "orders": "Meine Bestellungen",
+    "account": "Mein Konto",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schliessen"
+  },
+  "home": {
+    "heroTitle": "Entdecken Sie lokale Schweizer Geschäfte",
+    "heroSubtitle": "Eine Auswahl an Qualitätsprodukten, direkt zu Ihnen geliefert.",
+    "heroCta": "Geschäfte erkunden",
+    "storesHeading": "Verfügbare Geschäfte"
+  },
+  "stores": {
+    "title": "Geschäfte",
+    "empty": "Im Moment sind keine Geschäfte verfügbar.",
+    "productCount": "{count, plural, =0 {Keine Produkte} one {# Produkt} other {# Produkte}}",
+    "viewStore": "Geschäft ansehen",
+    "back": "Zurück zu den Geschäften"
+  },
+  "product": {
+    "addToCart": "In den Warenkorb",
+    "addToCartSoon": "Warenkorb bald verfügbar",
+    "outOfStock": "Nicht verfügbar",
+    "inStock": "Vorrätig",
+    "lowStock": "Wenige verfügbar",
+    "unknownStock": "Verfügbarkeit auf Anfrage",
+    "bio": "Bio",
+    "halal": "Halal",
+    "discount": "Angebot",
+    "viewDetails": "Produkt ansehen",
+    "listEmpty": "Keine Produkte entsprechen den Filtern.",
+    "filters": {
+      "title": "Filter",
+      "bio": "Nur Bio",
+      "halal": "Nur Halal",
+      "search": "Produkt suchen",
+      "clear": "Filter löschen"
+    },
+    "loadMore": "Mehr laden"
+  },
+  "cart": {
+    "title": "Warenkorb",
+    "empty": "Ihr Warenkorb ist leer.",
+    "total": "Gesamt",
+    "subtotal": "Zwischensumme",
+    "checkout": "Bestellen",
+    "remove": "Entfernen",
+    "close": "Warenkorb schliessen",
+    "open": "Warenkorb öffnen",
+    "fromStore": "Von: {name}",
+    "increment": "Menge erhöhen",
+    "decrement": "Menge verringern",
+    "itemCount": "{count, plural, =0 {0 Artikel} one {# Artikel} other {# Artikel}}",
+    "storeMismatchTitle": "Geschäft wechseln?",
+    "storeMismatchBody": "Ihr Warenkorb enthält Artikel von {current}. Um ein Produkt von {incoming} hinzuzufügen, wird Ihr aktueller Warenkorb geleert.",
+    "storeMismatchConfirm": "Leeren und wechseln",
+    "viewFullCart": "Vollständigen Warenkorb anzeigen"
+  },
+  "order": {
+    "title": "Bestellung",
+    "myOrders": "Meine Bestellungen",
+    "noOrders": "Sie haben noch keine Bestellung.",
+    "orderNumber": "Bestellnummer",
+    "placedAt": "Aufgegeben am {date}",
+    "items": "Artikel",
+    "deliveryFee": "Liefergebühr",
+    "total": "Gesamt",
+    "refresh": "Aktualisieren",
+    "confirmationTitle": "Vielen Dank für Ihre Bestellung!",
+    "confirmationBody": "Ihre Bestellung #{id} wurde empfangen und wartet auf Bestätigung durch das Geschäft.",
+    "viewOrder": "Bestellung ansehen",
+    "trackOrder": "Bestellung verfolgen",
+    "deliveryAddress": "Lieferadresse",
+    "status": {
+      "PENDING": "Ausstehend",
+      "ACCEPTED": "Bestätigt",
+      "PREPARING": "In Vorbereitung",
+      "OUT_FOR_DELIVERY": "In Lieferung",
+      "DELIVERED": "Geliefert",
+      "CANCELLED": "Storniert"
+    }
+  },
+  "checkout": {
+    "title": "Bestellung abschliessen",
+    "recipient": "Empfänger",
+    "recipientName": "Name",
+    "recipientPhone": "Telefon",
+    "address": "Adresse",
+    "addressLine1": "Strasse und Nummer",
+    "addressLine2": "Zusatz (optional)",
+    "postalCode": "PLZ",
+    "city": "Stadt",
+    "country": "Land",
+    "note": "Hinweis für den Lieferanten (optional)",
+    "noteHint": "Maximal 200 Zeichen.",
+    "summary": "Zusammenfassung",
+    "subtotal": "Zwischensumme",
+    "deliveryFee": "Liefergebühr",
+    "total": "Gesamt",
+    "placeOrder": "Bestellung bestätigen",
+    "submitting": "Wird gesendet…",
+    "errors": {
+      "cart_empty": "Ihr Warenkorb ist leer.",
+      "multi_store_cart": "Ihr Warenkorb enthält Artikel aus mehreren Geschäften.",
+      "product_unavailable": "Ein Produkt in Ihrem Warenkorb ist nicht mehr verfügbar.",
+      "insufficient_stock": "Unzureichender Bestand für ein Produkt in Ihrem Warenkorb.",
+      "price_mismatch": "Der Preis eines Produkts hat sich geändert. Bitte aktualisieren Sie Ihren Warenkorb.",
+      "invalid_payload": "Ungültige Daten. Bitte überprüfen Sie das Formular.",
+      "unauthorized": "Sie müssen angemeldet sein, um eine Bestellung aufzugeben.",
+      "internal_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+    }
+  },
+  "footer": {
+    "copyright": "© {year} Swiss Marketplace. Alle Rechte vorbehalten.",
+    "language": "Sprache"
+  }
+}
