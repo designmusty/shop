@@ -57,3 +57,23 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  /* RoofHeader decorative eaves — consumed by RoofSilhouette.tsx.
+     Pixel-defined slope: a 16px-tall strip with a 96px horizontal run at
+     each end ≈ 9.46° pitch (within the mandated 8–12°), independent of
+     viewport width. The clip-path is applied here, never on the <header>
+     element — clipping the header would cut off the cart badge and focus
+     rings that overflow its box. */
+  .roof-eaves {
+    clip-path: polygon(0 100%, 96px 0, calc(100% - 96px) 0, 100% 100%);
+  }
+}
+
+/* Graceful degradation where clip-path polygons are unsupported (older
+   Safari): the eaves render as a plain flat strip. */
+@supports not (clip-path: polygon(0 0)) {
+  .roof-eaves {
+    clip-path: none;
+  }
+}

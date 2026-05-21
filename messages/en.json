@@ -135,7 +135,17 @@
     }
   },
   "footer": {
-    "copyright": "© {year} Swiss Marketplace. All rights reserved.",
+    "copyright": "© {year} AlloMarché. All rights reserved.",
     "language": "Language"
+  },
+  "header": {
+    "skipToContent": "Skip to main content",
+    "logoHome": "AlloMarché — home",
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search a product, a store…",
+    "searchSubmit": "Search",
+    "searchResultsFor": "Results for “{query}”",
+    "searchComingSoon": "Global search is coming soon.",
+    "account": "My account"
   }
 }

@@ -25,6 +25,8 @@ const config: Config = {
           "system-ui",
           "sans-serif",
         ],
+        // Fraunces serif (Phase 8) — AlloMarché wordmark + display headings.
+        display: ["var(--font-fraunces)", "ui-serif", "Georgia", "serif"],
       },
       colors: {
         // Swiss brand palette. Used by customer-facing surfaces only; admin
@@ -41,6 +43,14 @@ const config: Config = {
           bio: "#15803D", // green-700
           halal: "#1D4ED8", // blue-700
           discount: "#DC2626", // red-600
+        },
+        // AlloMarché "roof" brand layer (Phase 8). Premium architectural
+        // palette: one primary, one neutral ground, one ink, one gold accent.
+        roof: {
+          primary: "#DA291C", // Swiss red — large display type + CTA only
+          cream: "#FAF7F2", // warm neutral page/header ground
+          ink: "#0F172A", // body/UI text — ~17:1 on cream (WCAG AAA)
+          beam: "#C8A14A", // gold accent — eaves line, hover
         },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -80,6 +90,11 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        roof: "8px", // RoofHeader — fixed; never exceeds 12px
+      },
+      boxShadow: {
+        // Single soft shadow for the RoofHeader (premium "eaves" impression).
+        roof: "0 4px 8px rgba(15,23,42,0.06)",
       },
     },
   },

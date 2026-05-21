@@ -25,7 +25,9 @@
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}, Location: %{redirect_url}\\\\n\" -L --max-redirs 0 http://localhost:3000/commandes)",
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(git mv *)",
+      "Bash(npx prettier *)"
     ]
   }
 }

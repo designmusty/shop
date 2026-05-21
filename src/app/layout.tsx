@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import "@/styles/globals.css";
 import { Providers } from "@/app/providers";
 import { NextIntlClientProvider } from "next-intl";
@@ -17,8 +17,20 @@ const inter = Inter({
   display: "swap",
 });
 
+/**
+ * Fraunces serif via next/font — self-hosted at build time alongside Inter.
+ * Variable font, weight axis only (no explicit weight list, mirroring the
+ * Inter declaration above). Drives the AlloMarché wordmark and display
+ * headings through Tailwind's `font-display`.
+ */
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Swiss Marketplace",
+  title: "AlloMarché",
   description: "Swiss multi-store digital marketplace and delivery platform",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -33,16 +45,12 @@ export const viewport: Viewport = {
   themeColor: "#DA291C",
 };
 
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={inter.variable}>
+    <html lang={locale} className={`${inter.variable} ${fraunces.variable}`}>
       <body className="min-h-screen bg-white font-sans text-swiss-ink antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>{children}</Providers>
